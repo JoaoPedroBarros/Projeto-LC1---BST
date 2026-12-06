@@ -543,5 +543,52 @@ Qed.
 Theorem delete_BST : forall (V : Type) (k : key) (t : tree V),
     BST t -> BST (delete k t).
 Proof.
-(* Substitua esta linha pela sua prova. *)Admitted.
-
+  intros.
+  induction H.
+  (* Árvore vazia *)
+  - simpl.
+    constructor.
+  (* Árvore com raiz *)
+  - simpl.
+    bdestruct_guard.
+    (* Remove em l *)
+    + constructor.
+      * apply ForallT_delete.
+        exact H.
+      * exact H0.
+      * exact IHBST1.
+      * exact H2.
+    (* Remove em R *)
+    + bdestruct_guard.
+      * constructor.
+        ** exact H.
+        ** apply ForallT_delete.
+           exact H0.
+        ** exact H1.
+        ** exact IHBST2.
+      (* Remove na raiz *)
+      * destruct r.
+        ** exact H1.
+        ** destruct (remove_min r1 k0 v0 r2) as [[m w] r'] eqn: Hmin.
+          constructor.
+          *** pose proof Hmin as Hmin_cpy.
+              apply ForallT_remove_min with (P := fun y (_ : V) => y > x) in Hmin_cpy.
+            **** destruct Hmin_cpy as [Hm _].
+                  apply ForallT_impl with (P := fun y (_ : V) => y < x).
+                  {
+                    intros y valor Hy.
+                    simpl in Hy.
+                    lia.
+                  }
+                  exact H.
+            **** exact H0.
+          *** apply remove_min_BST in Hmin.
+            **** destruct Hmin as [_ Hr'].
+                 exact Hr'.
+            **** exact H2.
+          *** exact H1.
+          *** apply remove_min_BST in Hmin.
+              destruct Hmin as [Hr' _].
+              **** exact Hr'.
+              **** exact H2.
+Qed.
