@@ -277,7 +277,53 @@ Qed.
 Theorem insert_BST : forall (V : Type) (k : key) (v : V) (t : tree V),
     BST t -> BST (insert k v t).
 Proof.
-(* Substitua esta linha pela sua prova. *)Admitted.
+  intros V k v t H.
+  induction t.
+  + simpl.
+    constructor.
+    ++ simpl.
+       constructor.
+    ++ simpl.
+       constructor.
+    ++ exact H.
+    ++ exact H.
+  + simpl.
+    destruct (k <? k0) eqn: Hmenor.
+    ++ inversion H. subst.
+       constructor.
+       +++ apply ForallT_insert.
+           ++++ exact H4.
+           ++++ apply Nat.ltb_lt in Hmenor.
+                exact Hmenor.
+       +++ exact H5.
+       +++ apply IHt1.
+           exact H6.
+       +++ exact H7.
+    ++ destruct (k >? k0) eqn: Hmaior.
+       +++ constructor.
+           ++++ inversion H.
+                subst.
+                exact H4.
+           ++++ apply ForallT_insert.
+                inversion H. subst.
+                * exact H5.
+                * apply Nat.ltb_lt in Hmaior.
+                  exact Hmaior.
+           ++++ inversion H. subst.
+                exact H6.
+           ++++ apply IHt2.
+                inversion H. subst.
+                exact H7.
+       +++ inversion H. subst.
+           apply Nat.ltb_ge in Hmenor.
+           apply Nat.ltb_ge in Hmaior.
+           assert (Higual : k = k0) by lia. subst k0.
+           constructor.
+           * exact H4.
+           * exact H5.
+           * exact H6.
+           * exact H7.
+Qed.
 
 (** ** A correção das funções de busca [lookup] e [bound] *)
 
