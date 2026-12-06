@@ -245,7 +245,10 @@ Qed.
 Theorem empty_tree_BST : forall (V : Type),
     BST (@empty_tree V).
 Proof.
-(* Substitua esta linha pela sua prova. *)Admitted.
+  intros V.
+  unfold empty_tree.
+  apply BST_E.
+Qed.
 
 (** *** Questão 2 *)
 (** Prove que, se todos os nós de [t] satisfazem uma propriedade [P] e o
