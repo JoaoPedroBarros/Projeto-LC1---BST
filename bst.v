@@ -245,7 +245,10 @@ Qed.
 Theorem empty_tree_BST : forall (V : Type),
     BST (@empty_tree V).
 Proof.
-(* Substitua esta linha pela sua prova. *)Admitted.
+  intros V.
+  unfold empty_tree.
+  apply BST_E.
+Qed.
 
 (** *** Questão 2 *)
 (** Prove que, se todos os nós de [t] satisfazem uma propriedade [P] e o
@@ -428,7 +431,35 @@ Lemma ForallT_remove_min :
     remove_min l k v r = (m, w, t') ->
     P m w /\ ForallT P t'.
 Proof.
-(* Substitua esta linha pela sua prova. *)Admitted.
+  intros V P l.
+  induction l as [| ll IH lk lv lr].
+  - intros r t' k m v w HForall Hrm.
+    simpl in Hrm.
+    inversion Hrm; subst.
+    simpl in HForall.
+    destruct HForall as [Hk [Hl Hr]].
+    split.
+    + exact Hk.
+    + exact Hr.
+
+  - intros r t' k m v w HForall Hrm.
+    simpl in HForall.
+    destruct HForall as [Hk [Hl Hr]].
+    simpl in Hrm.
+    destruct (remove_min ll lk lv lr)
+      as [[m' w'] t''] eqn:Hrec.
+    inversion Hrm; subst.
+    specialize (IH lr t'' lk m lv w Hl Hrec).
+    destruct IH as [HP Ht'].
+    split.
+    + exact HP.
+    + simpl.
+      split.
+      * exact Hk.
+      * split.
+        -- exact Ht'.
+        -- exact Hr.
+Qed.
 
 (** *** Questão 7 *)
 (** Prove que [remove_min], aplicada aos componentes de uma árvore binária
@@ -441,7 +472,46 @@ Lemma remove_min_BST :
     remove_min l k v r = (m, w, t') ->
     BST t' /\ ForallT (fun y _ => y > m) t'.
 Proof.
-(* Substitua esta linha pela sua prova. *)Admitted.
+  intros V l.
+  induction l as [| ll IH lk lv lr].
+  - intros r t' k m v w Hbst Hrm.
+    inversion Hbst as [| l0 k0 v0 r0 Hleft Hright Hbl Hbr]; subst.
+    simpl in Hrm.
+    inversion Hrm; subst.
+    split; assumption.
+
+  - intros r t' k m v w Hbst Hrm.
+    inversion Hbst as [| l0 k0 v0 r0 Hleft Hright Hbl Hbr]; subst.
+    inversion Hbl as [| ll0 lk0 lv0 lr0 Hll Hlr Hllbst Hlrbst]; subst.
+
+    simpl in Hrm.
+    destruct (remove_min ll lk lv lr)
+      as [[m' w'] t''] eqn:Hmin.
+    inversion Hrm; subst.
+
+    specialize (IH lr t'' lk m lv w Hbl Hmin).
+    destruct IH as [Hbst' Hforall'].
+
+    pose proof (ForallT_remove_min V
+      (fun y _ => y < k)
+      ll lr t'' lk m lv w Hleft Hmin)
+      as [Hm Hleft'].
+
+    split.
+    + constructor.
+      * exact Hleft'.
+      * exact Hright.
+      * exact Hbst'.
+      * exact Hbr.
+    + split.
+      * exact Hm.
+      * split.
+        -- exact Hforall'.
+        -- eapply ForallT_impl; [| exact Hright].
+           intros y vy Hy.
+           simpl in *.
+           lia.
+Qed.
 
 (** *** Questão 8 *)
 (** Prove que, se todos os nós de [t] satisfazem uma propriedade [P], então
