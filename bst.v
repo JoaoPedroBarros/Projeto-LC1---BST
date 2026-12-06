@@ -528,11 +528,11 @@ Proof.
     + simpl. repeat split; auto.
     + bdestruct (k >? y).
       * simpl. repeat split; auto.
-      * destruct r as [| rl rk rv rr].
+      * destruct r as [| rl rk rv rr]; simpl.
         -- assumption.
         -- destruct (remove_min rl rk rv rr) as [[m w] r'] eqn:Hrm.
-           apply ForallT_remove_min with (P := P) in Hrm; [| assumption].
-           destruct Hrm as [Hmw Hr'].
+           pose proof (ForallT_remove_min V P rl rr r' rk m rv w Hr Hrm)
+             as [Hmw Hr'].
            simpl. repeat split; assumption.
 Qed.
 
