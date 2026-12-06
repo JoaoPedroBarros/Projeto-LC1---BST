@@ -259,7 +259,16 @@ Lemma ForallT_insert : forall (V : Type) (P : key -> V -> Prop) (t : tree V),
     ForallT P t -> forall (k : key) (v : V),
       P k v -> ForallT P (insert k v t).
 Proof.
-(* Substitua esta linha pela sua prova. *)Admitted.
+  intros V P t Ht k v Hkv.
+  induction t as [| l IHl y v' r IHr]; simpl in *.
+  - repeat split; assumption.
+  - destruct Ht as [Hy [Hl Hr]].
+    bdestruct (k <? y).
+    + simpl. repeat split; auto.
+    + bdestruct (k >? y).
+      * simpl. repeat split; auto.
+      * simpl. repeat split; assumption.
+Qed.
 
 (** *** Questão 3 *)
 (** Prove que, ao receber uma árvore binária de busca como argumento, a
@@ -511,7 +520,21 @@ Qed.
 Lemma ForallT_delete : forall (V : Type) (P : key -> V -> Prop) (k : key) (t : tree V),
     ForallT P t -> ForallT P (delete k t).
 Proof.
-(* Substitua esta linha pela sua prova. *)Admitted.
+  intros V P k t Ht.
+  induction t as [| l IHl y v r IHr]; simpl in *.
+  - exact I.
+  - destruct Ht as [Hy [Hl Hr]].
+    bdestruct (k <? y).
+    + simpl. repeat split; auto.
+    + bdestruct (k >? y).
+      * simpl. repeat split; auto.
+      * destruct r as [| rl rk rv rr].
+        -- assumption.
+        -- destruct (remove_min rl rk rv rr) as [[m w] r'] eqn:Hrm.
+           apply ForallT_remove_min with (P := P) in Hrm; [| assumption].
+           destruct Hrm as [Hmw Hr'].
+           simpl. repeat split; assumption.
+Qed.
 
 (** *** Questão 9 *)
 (** Prove que, ao receber uma árvore binária de busca como argumento, a
